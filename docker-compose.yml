@@ -1,0 +1,68 @@
+version: "3.9"
+
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  api:
+    build: .
+    expose:
+      - "8000"
+    environment:
+      SILVER_ALMOND_API_KEYS: "${SILVER_ALMOND_API_KEYS:-}"
+      SILVER_ALMOND_CACHE_TTL: "60"
+      SILVER_ALMOND_LOG_FORMAT: "json"
+      SILVER_ALMOND_LOG_LEVEL: "INFO"
+      REDIS_URL: "redis://redis:6379/0"
+    env_file:
+      - .env
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    expose:
+      - "6379"
+    command: redis-server --maxmemory 128mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  dashboard:
+    image: python:3.12-slim
+    working_dir: /app
+    volumes:
+      - .:/app
+    ports:
+      - "8501:8501"
+    command: >
+      bash -c "
+        curl -LsSf https://astral.sh/uv/install.sh | sh &&
+        ~/.local/bin/uv run streamlit run dashboard.py --server.port 8501 --server.headless true
+      "
+    environment:
+      SILVER_ALMOND_API_KEYS: "${SILVER_ALMOND_API_KEYS:-}"
+    env_file:
+      - .env
+    depends_on:
+      api:
+        condition: service_healthy

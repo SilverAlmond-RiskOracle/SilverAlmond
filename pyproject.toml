@@ -1,0 +1,109 @@
+[project]
+name = "silver-almond"
+version = "2.0.0"
+description = "Forward-looking liquidation probability engine for DeFi lending positions"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.18.4",
+    "asyncpg>=0.31.0",
+    "dune-client>=1.10.0",
+    "eth-abi>=5.2.0",
+    "fastapi>=0.135.3",
+    "fpdf2>=2.8.7",
+    "httpx>=0.28.1",
+    "kaleido>=1.2.0",
+    "numba>=0.65.0",
+    "numpy>=2.4.4",
+    "pandas>=3.0.2",
+    "plotly>=6.7.0",
+    "prometheus-client>=0.25.0",
+    "psycopg2-binary>=2.9.11",
+    "pycryptodome>=3.23.0",
+    "python-dotenv>=1.2.2",
+    "redis>=7.4.0",
+    "scikit-learn>=1.8.0",
+    "scipy>=1.17.1",
+    "slowapi>=0.1.9",
+    "sqlalchemy>=2.0.49",
+    "streamlit>=1.56.0",
+    "structlog>=25.5.0",
+    "uvicorn>=0.44.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "hypothesis>=6.131.0",
+    "mypy>=1.20.1",
+    "pytest>=8.0.0",
+    "pytest-asyncio>=1.3.0",
+    "pytest-cov>=6.0.0",
+    "pytest-timeout>=2.3.0",
+    "ruff>=0.15.0",
+    "types-requests>=2.33.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+timeout   = 120
+asyncio_mode = "auto"
+
+[tool.coverage.run]
+source  = ["simulation_engine", "api", "data_feed"]
+# backtest_v3.py excluded: reads on-disk Dune CSVs and is validated end-to-end
+# via the backtest workflow, not unit-tested.
+# data_feed.py IS included: test_data_feed.py mocks all network I/O (RPC,
+# CoinGecko, Pyth) and exercises the fallback/error paths directly.
+omit    = ["tests/*", ".venv/*", "dashboard.py", "backtest_v3.py"]
+branch  = true
+
+[tool.coverage.report]
+show_missing  = true
+skip_covered  = false
+fail_under    = 85
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+    "@njit",
+    "if _NUMBA:",
+]
+
+[tool.ruff]
+line-length    = 120
+target-version = "py312"
+exclude        = [
+    "backtest.py",
+    "backtest_v2.py",
+    "validation_tests.py",
+    "update_observed_rates.py",
+    "dune_pull.py",
+    "dune_pull_all.py",
+    "dune_pull_may2021.py",
+    "dune_positions.py",
+    "dune_positions_v3.py",
+    "main.py",
+]  # legacy scripts, not part of the package
+
+[tool.ruff.lint]
+select  = ["E", "F", "I", "W"]
+ignore  = [
+    "E501",   # line-too-long — enforced via line-length = 120 above
+]
+
+[tool.mypy]
+python_version        = "3.12"
+ignore_missing_imports = true
+no_strict_optional    = true
+warn_unused_ignores   = false
+exclude               = ["tests/", ".venv/", "dashboard.py"]
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.152.1",
+    "matplotlib>=3.10.9",
+    "mypy>=1.20.1",
+    "pytest-asyncio>=1.3.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.15.10",
+    "types-requests>=2.33.0.20260408",
+]

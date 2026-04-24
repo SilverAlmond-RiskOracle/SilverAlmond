@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Silver Almond — Instant DeFi Liquidation Risk</title>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --border: #1e1e2e;
+      --text: #e0e0e8;
+      --muted: #8888a0;
+      --accent: #6c63ff;
+      --accent-dim: #4a42cc;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --red: #ef4444;
+      --orange: #f97316;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      padding: 0 20px;
+    }
+
+    header {
+      text-align: center;
+      padding: 48px 0 32px;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .search-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .input-row input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-row input:focus {
+      border-color: var(--accent);
+    }
+
+    .input-row input::placeholder {
+      color: var(--muted);
+    }
+
+    .input-row button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 24px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+
+    .input-row button:hover { background: var(--accent-dim); }
+    .input-row button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .controls-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .venue-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .venue-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 14px;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .venue-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(108, 99, 255, 0.1);
+    }
+
+    .venue-btn:hover { border-color: var(--accent); color: var(--text); }
+
+    .example-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .example-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .example-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.7rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .example-btn:hover { border-color: var(--accent); color: var(--text); }
+
+    .error-msg {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: var(--red);
+      font-size: 0.8rem;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .loading .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Results ────────────────────────────────────────────────────── */
+
+    #results { display: none; }
+
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    .risk-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .risk-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .risk-value {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .risk-badge {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .risk-low { background: rgba(34, 197, 94, 0.15); color: var(--green); }
+    .risk-medium { background: rgba(234, 179, 8, 0.15); color: var(--yellow); }
+    .risk-high { background: rgba(249, 115, 22, 0.15); color: var(--orange); }
+    .risk-critical { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .suggestion-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    .suggestion-card .suggestion-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .suggestion-card .suggestion-text {
+      color: var(--text);
+    }
+
+    /* ── Position table ──────────────────────────────────────────── */
+
+    .positions-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .positions-card h3 {
+      padding: 16px 20px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .pos-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      overflow-x: auto;
+    }
+
+    .pos-table th {
+      text-align: left;
+      padding: 8px 12px;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pos-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pos-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .hf-indicator {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    /* ── Footer ──────────────────────────────────────────────────── */
+
+    footer {
+      text-align: center;
+      padding: 32px 0 48px;
+      color: var(--muted);
+      font-size: 0.72rem;
+      line-height: 1.6;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover { text-decoration: underline; }
+
+    .rate-limit-note {
+      margin-top: 8px;
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    /* ── Responsive ──────────────────────────────────────────────── */
+
+    @media (max-width: 480px) {
+      .input-row { flex-direction: column; }
+      .controls-row { flex-direction: column; align-items: flex-start; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .pos-table { font-size: 0.72rem; }
+      .pos-table th, .pos-table td { padding: 8px 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Silver Almond</h1>
+      <p>Instant liquidation risk for any DeFi wallet.</p>
+    </header>
+
+    <div class="search-box">
+      <div class="input-row">
+        <input type="text" id="wallet-input" placeholder="0x..." spellcheck="false" autocomplete="off">
+        <button id="check-btn" onclick="checkWallet()">Check Risk</button>
+      </div>
+      <div class="controls-row">
+        <div class="venue-row">
+          <button class="venue-btn active" data-venue="aave_v3" onclick="setVenue(this)">Aave V3</button>
+          <button class="venue-btn" data-venue="morpho_blue" onclick="setVenue(this)">Morpho Blue</button>
+        </div>
+        <div class="example-row">
+          <span class="example-label">Try:</span>
+          <button class="example-btn" onclick="loadExample('0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045')">vitalik.eth</button>
+          <button class="example-btn" onclick="loadExample('0x28C6c06298d514Db089934071355E5743bf21d60')">Binance 14</button>
+          <button class="example-btn" onclick="loadExample('0xDef1C0ded9bec7F1a1670819833240f027b25EfF')">0x Exchange</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="error-msg" id="error-msg"></div>
+    <div class="loading" id="loading"><span class="spinner"></span>Fetching on-chain positions...</div>
+
+    <div id="results">
+      <div class="summary-card">
+        <div class="risk-header">
+          <div>
+            <div class="risk-label">7-Day Liquidation Probability</div>
+            <div class="risk-value" id="liq-prob-7d">--</div>
+          </div>
+          <div class="risk-badge" id="risk-badge">--</div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat">
+            <div class="stat-label">24h Probability</div>
+            <div class="stat-value" id="liq-prob-24h">--</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Portfolio LTV</div>
+            <div class="stat-value" id="portfolio-ltv">--</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Total Borrowed</div>
+            <div class="stat-value" id="total-borrowed">--</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="suggestion-card" id="suggestion-card" style="display:none">
+        <div class="suggestion-label">What to do</div>
+        <div class="suggestion-text" id="suggestion-text"></div>
+      </div>
+
+      <div class="positions-card">
+        <h3>Positions</h3>
+        <table class="pos-table">
+          <thead>
+            <tr>
+              <th>Asset</th>
+              <th>HF</th>
+              <th>Vol</th>
+              <th>LT</th>
+              <th>LTV</th>
+              <th>7d Risk</th>
+            </tr>
+          </thead>
+          <tbody id="positions-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <footer>
+      Instant liquidation risk for any DeFi wallet.<br>
+      Deterministic scoring — same inputs, same output, no randomness.<br>
+      Validated on 2,238 real Aave positions across 4 crash events.<br>
+      <a href="/docs">API Documentation</a>
+      <div class="rate-limit-note">Rate limited to 10 req/min per IP. If limited, retry after 60s.</div>
+    </footer>
+  </div>
+
+  <script>
+    let selectedVenue = 'aave_v3';
+
+    function setVenue(btn) {
+      document.querySelectorAll('.venue-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedVenue = btn.dataset.venue;
+    }
+
+    function loadExample(addr) {
+      document.getElementById('wallet-input').value = addr;
+      checkWallet();
+    }
+
+    // Allow Enter key
+    document.getElementById('wallet-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') checkWallet();
+    });
+
+    async function checkWallet() {
+      const input = document.getElementById('wallet-input');
+      const wallet = input.value.trim();
+      const btn = document.getElementById('check-btn');
+      const errorEl = document.getElementById('error-msg');
+      const loadingEl = document.getElementById('loading');
+      const resultsEl = document.getElementById('results');
+
+      errorEl.style.display = 'none';
+      resultsEl.style.display = 'none';
+
+      if (!wallet.startsWith('0x') || wallet.length !== 42) {
+        errorEl.textContent = 'Please enter a valid Ethereum address (0x... 42 characters)';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      loadingEl.style.display = 'block';
+
+      try {
+        const resp = await fetch('/v1/score/wallet', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ wallet, venue: selectedVenue, mode: 'fast' })
+        });
+
+        if (resp.status === 429) {
+          throw new Error('Rate limited — retry after 60 seconds.');
+        }
+
+        if (!resp.ok) {
+          const err = await resp.json().catch(() => ({ detail: 'Unknown error' }));
+          throw new Error(err.detail || `HTTP ${resp.status}`);
+        }
+
+        const data = await resp.json();
+        renderResults(data);
+      } catch (e) {
+        errorEl.textContent = e.message;
+        errorEl.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        loadingEl.style.display = 'none';
+      }
+    }
+
+    function renderResults(data) {
+      const resultsEl = document.getElementById('results');
+
+      // Summary
+      const prob7d = data.liquidation_probability_7d;
+      const prob24h = data.liquidation_probability_24h;
+      const ltv = data.portfolio_ltv;
+      const borrowed = data.total_borrowed_usd;
+
+      document.getElementById('liq-prob-7d').textContent = formatPct(prob7d);
+      document.getElementById('liq-prob-24h').textContent = formatPct(prob24h);
+      document.getElementById('portfolio-ltv').textContent = formatPct(ltv);
+      document.getElementById('total-borrowed').textContent = formatUsd(borrowed);
+
+      // Risk badge
+      const badge = document.getElementById('risk-badge');
+      const level = data.risk_level || 'low';
+      const levelLabels = { low: 'Low Risk', medium: 'Medium', high: 'High Risk', critical: 'Critical' };
+      badge.textContent = levelLabels[level] || level;
+      badge.className = 'risk-badge risk-' + level;
+
+      // Suggestion
+      const suggCard = document.getElementById('suggestion-card');
+      const suggText = document.getElementById('suggestion-text');
+      if (data.suggestion && !data.suggestion.includes('safe range')) {
+        suggText.textContent = data.suggestion;
+        suggCard.style.display = 'block';
+      } else {
+        suggCard.style.display = 'none';
+      }
+
+      // Positions table
+      const tbody = document.getElementById('positions-body');
+      tbody.innerHTML = '';
+      const positions = data.per_position || [];
+      for (const pos of positions) {
+        const hf = pos.health_factor;
+        const hfColor = hf > 1.5 ? 'var(--green)' : hf > 1.1 ? 'var(--yellow)' : 'var(--red)';
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td><strong>${esc(pos.asset)}</strong></td>
+          <td><span class="hf-indicator" style="background:${hfColor}"></span>${hf.toFixed(2)}</td>
+          <td>${formatPct(pos.annual_vol)}</td>
+          <td>${formatPct(pos.liquidation_threshold)}</td>
+          <td>${formatPct(pos.ltv)}</td>
+          <td>${formatPct(pos.liquidation_probability_7d)}</td>
+        `;
+        tbody.appendChild(row);
+      }
+
+      resultsEl.style.display = 'block';
+    }
+
+    function esc(s) {
+      const el = document.createElement('span');
+      el.textContent = s;
+      return el.innerHTML;
+    }
+
+    function formatPct(v) {
+      if (v === undefined || v === null) return '--';
+      return (v * 100).toFixed(2) + '%';
+    }
+
+    function formatUsd(v) {
+      if (v === undefined || v === null) return '--';
+      if (v >= 1_000_000) return '$' + (v / 1_000_000).toFixed(1) + 'M';
+      if (v >= 1_000) return '$' + (v / 1_000).toFixed(1) + 'K';
+      return '$' + v.toFixed(0);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+{
+  "test": "shapley_attribution",
+  "regime": "2022_crash",
+  "portfolios": {
+    "A_balanced": {
+      "label": "Portfolio A \u2014 Balanced (WETH + WBTC, equal LTV)",
+      "description": "Two assets at 55% LTV, similar vol. Shapley should split roughly 50/50 \u2014 confirms attribution is correct.",
+      "total_collateral": 8000000.0,
+      "total_borrowed": 4400000.0,
+      "aggregate_ltv": 0.55,
+      "static_threshold": 0.0,
+      "liq_prob_7d": 0.8836,
+      "cvar_95": 1100000.0,
+      "positions": [
+        {
+          "asset": "WETH",
+          "collateral_usd": 4000000.0,
+          "collateral_pct": 0.5,
+          "individual_ltv": 0.55,
+          "annual_vol": 0.82,
+          "venue": "aave_v3"
+        },
+        {
+          "asset": "WBTC",
+          "collateral_usd": 4000000.0,
+          "collateral_pct": 0.5,
+          "individual_ltv": 0.55,
+          "annual_vol": 0.75,
+          "venue": "aave_v3"
+        }
+      ],
+      "shapley_cvar_usd": {
+        "WETH": 550000.0,
+        "WBTC": 550000.0
+      },
+      "shapley_cvar_share": {
+        "WETH": 0.5,
+        "WBTC": 0.5
+      },
+      "collateral_weights": {
+        "WETH": 0.5,
+        "WBTC": 0.5
+      },
+      "shapley_vs_col_weight": {
+        "WETH": 1.0,
+        "WBTC": 1.0
+      }
+    },
+    "B_hidden_driver": {
+      "label": "Portfolio B \u2014 Hidden Driver (wstETH safe + CRV near-threshold)",
+      "description": "wstETH: $9M at 25% LTV (safe \u2014 needs 69% price drop to liquidate). CRV: $1M at 70% LTV, 120% vol, near liquidation threshold. Aggregate LTV = 31%. Static threshold: silent. Shapley: CRV is 10% of collateral but drives the majority of tail CVaR.",
+      "total_collateral": 10000000.0,
+      "total_borrowed": 2950000.0,
+      "aggregate_ltv": 0.295,
+      "static_threshold": 0.0,
+      "liq_prob_7d": 0.6958,
+      "cvar_95": 737500.0,
+      "positions": [
+        {
+          "asset": "wstETH",
+          "collateral_usd": 9000000.0,
+          "collateral_pct": 0.9,
+          "individual_ltv": 0.25,
+          "annual_vol": 0.55,
+          "venue": "aave_v3"
+        },
+        {
+          "asset": "CRV",
+          "collateral_usd": 1000000.0,
+          "collateral_pct": 0.1,
+          "individual_ltv": 0.7,
+          "annual_vol": 1.2,
+          "venue": "morpho_blue"
+        }
+      ],
+      "shapley_cvar_usd": {
+        "wstETH": 562500.0,
+        "CRV": 175000.0
+      },
+      "shapley_cvar_share": {
+        "wstETH": 0.7627,
+        "CRV": 0.2373
+      },
+      "collateral_weights": {
+        "wstETH": 0.9,
+        "CRV": 0.1
+      },
+      "shapley_vs_col_weight": {
+        "wstETH": 0.847,
+        "CRV": 2.373
+      }
+    },
+    "C_quiet_bomb": {
+      "label": "Portfolio C \u2014 Quiet Bomb (4 assets, equal 25% LTV, unequal vol)",
+      "description": "Four assets all at identical 25% LTV \u2014 static threshold treats them identically. At this LTV, liquidation requires a 60-70% price drop, which is vol-dependent. CRV (120% vol) is 1.85\u00d7 more volatile than WBTC (65% vol). Shapley correctly weights vol: CRV drives more than its collateral share while WBTC contributes less.",
+      "total_collateral": 10000000.0,
+      "total_borrowed": 2500000.0,
+      "aggregate_ltv": 0.25,
+      "static_threshold": 0.0,
+      "liq_prob_7d": 0.4247,
+      "cvar_95": 473869.22,
+      "positions": [
+        {
+          "asset": "WETH",
+          "collateral_usd": 4000000.0,
+          "collateral_pct": 0.4,
+          "individual_ltv": 0.25,
+          "annual_vol": 0.82,
+          "venue": "aave_v3"
+        },
+        {
+          "asset": "WBTC",
+          "collateral_usd": 3000000.0,
+          "collateral_pct": 0.3,
+          "individual_ltv": 0.25,
+          "annual_vol": 0.65,
+          "venue": "aave_v3"
+        },
+        {
+          "asset": "CRV",
+          "collateral_usd": 2000000.0,
+          "collateral_pct": 0.2,
+          "individual_ltv": 0.25,
+          "annual_vol": 1.2,
+          "venue": "morpho_blue"
+        },
+        {
+          "asset": "LINK",
+          "collateral_usd": 1000000.0,
+          "collateral_pct": 0.1,
+          "individual_ltv": 0.25,
+          "annual_vol": 0.9,
+          "venue": "aave_v3"
+        }
+      ],
+      "shapley_cvar_usd": {
+        "WETH": 202650.11,
+        "WBTC": 136975.44,
+        "CRV": 96828.66,
+        "LINK": 39261.51
+      },
+      "shapley_cvar_share": {
+        "WETH": 0.4276,
+        "WBTC": 0.2891,
+        "CRV": 0.2043,
+        "LINK": 0.0829
+      },
+      "collateral_weights": {
+        "WETH": 0.4,
+        "WBTC": 0.3,
+        "CRV": 0.2,
+        "LINK": 0.1
+      },
+      "shapley_vs_col_weight": {
+        "WETH": 1.069,
+        "WBTC": 0.964,
+        "CRV": 1.022,
+        "LINK": 0.829
+      }
+    }
+  }
+}

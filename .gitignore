@@ -1,0 +1,69 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Secrets — never commit
+.env
+.streamlit/secrets.toml
+
+# Raw unprocessed Dune dumps (large, redundant with positions CSVs)
+data/aave_may2021_raw.csv
+data/aave_june2022_raw.csv
+
+# Old backtest formats (superseded by backtest_v3)
+data/backtest_results.json
+data/backtest_v2_results.json
+
+# Numba cache
+*.nbc
+*.nbi
+
+# Coverage artifacts
+.coverage
+htmlcov/
+
+# Phase 1.5 pipeline caches and raw artifacts (large; reproducible from scripts)
+data/_cache_*.parquet
+data/*.log
+data/*.txt
+data/*.bak
+data/*.csv.bak
+data/allium_multichain_liqs_raw.parquet
+data/allium_multichain_liqs_summary.csv
+data/benchmark_multi_asset_results.json
+data/clean_arb_aug2024_*
+data/clean_avalanche_aug2024_*
+data/clean_base_aug2024_*
+data/clean_optimism_aug2024_*
+data/clean_polygon_aug2024_*
+data/multi_asset_v*.csv
+data/observed_*.json
+data/phase15_polygon_aug2024_snapshot_*.csv
+data/phase15_polygon_*_rw_snapshot_*.csv
+data/phase15_polygon_*_candidates.csv
+data/phase15_polygon_*_benchmark.json
+data/phase15_polygon_*_scored.csv
+data/phase15_decision_*.csv
+data/phase15_decision_*.json
+
+# Scratch probe scripts (exploratory, not part of pipeline)
+allium_probe.py
+allium_schema_probe.py
+schema_probe.py
+smoke_multichain.py
+fix_liq_time.py
+
+# Superseded older backtest/pull scripts (backtest_v3.py is current)
+backtest.py
+backtest_v2.py
+dune_pull.py
+dune_pull_all.py
+dune_pull_may2021.py
+dune_arb_aug2024_clean.py

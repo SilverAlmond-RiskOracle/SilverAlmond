@@ -1,0 +1,6 @@
+Scenario,Role,N positions,Engine (raw),Engine (Platt),HF rank,VolAdj DTL,Logistic,Threshold (0.75)
+May 2021 — BTC -50% ETH -60%,train,3211,+0.455,+0.886,+0.600,+0.600,+0.600,undef
+June 2022 — ETH -55% BTC -74%,test,3074,+0.986,+0.829,+1.000,+1.000,+1.000,undef
+Nov 2022 — FTX collapse BTC -26%,test,3330,+0.941,+0.771,+0.943,+0.943,+0.943,undef
+Mar 2023 — USDC depeg stablecoin stres,test,2684,+0.044 *,+0.377,+0.000,+0.000,+0.000,undef
+Aug 2024 — Black Monday ETH -33% in 24,test,5068,+0.941,+0.829,+1.000,+1.000,+1.000,undef

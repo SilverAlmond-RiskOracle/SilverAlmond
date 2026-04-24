@@ -1,0 +1,154 @@
+{
+  "test": "regime_differentiation",
+  "asset": "WETH",
+  "collateral": 1000000.0,
+  "venue": "aave_v3",
+  "vol_per_regime": {
+    "2025_correction": 0.65,
+    "2022_crash": 0.82,
+    "black_swan": 1.0
+  },
+  "ltv_points": [
+    0.4,
+    0.5,
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8
+  ],
+  "regimes": {
+    "2025_correction": "Correction (BTC -20 to -30%)",
+    "2022_crash": "Crash (ETH -50 to -60%)",
+    "black_swan": "Black Swan (ETH -70%+)"
+  },
+  "results": {
+    "2025_correction": {
+      "0.4": {
+        "liq_prob_7d": 0.4705,
+        "liq_prob_24h": 0.1295,
+        "cvar": 100000.0
+      },
+      "0.5": {
+        "liq_prob_7d": 0.6645,
+        "liq_prob_24h": 0.3196,
+        "cvar": 125000.0
+      },
+      "0.6": {
+        "liq_prob_7d": 0.8458,
+        "liq_prob_24h": 0.5357,
+        "cvar": 150000.0
+      },
+      "0.65": {
+        "liq_prob_7d": 0.8912,
+        "liq_prob_24h": 0.5915,
+        "cvar": 162500.0
+      },
+      "0.7": {
+        "liq_prob_7d": 0.9649,
+        "liq_prob_24h": 0.6942,
+        "cvar": 175000.0
+      },
+      "0.75": {
+        "liq_prob_7d": 1.0,
+        "liq_prob_24h": 0.7395,
+        "cvar": 187500.0
+      },
+      "0.8": {
+        "liq_prob_7d": 1.0,
+        "liq_prob_24h": 1.0,
+        "cvar": 200000.0
+      }
+    },
+    "2022_crash": {
+      "0.4": {
+        "liq_prob_7d": 0.6619,
+        "liq_prob_24h": 0.2497,
+        "cvar": 100000.0
+      },
+      "0.5": {
+        "liq_prob_7d": 0.8222,
+        "liq_prob_24h": 0.4512,
+        "cvar": 125000.0
+      },
+      "0.6": {
+        "liq_prob_7d": 0.951,
+        "liq_prob_24h": 0.6445,
+        "cvar": 150000.0
+      },
+      "0.65": {
+        "liq_prob_7d": 0.9708,
+        "liq_prob_24h": 0.6591,
+        "cvar": 162500.0
+      },
+      "0.7": {
+        "liq_prob_7d": 1.0,
+        "liq_prob_24h": 0.7134,
+        "cvar": 175000.0
+      },
+      "0.75": {
+        "liq_prob_7d": 1.0,
+        "liq_prob_24h": 0.8403,
+        "cvar": 187500.0
+      },
+      "0.8": {
+        "liq_prob_7d": 1.0,
+        "liq_prob_24h": 1.0,
+        "cvar": 200000.0
+      }
+    },
+    "black_swan": {
+      "0.4": {
+        "liq_prob_7d": 0.8717,
+        "liq_prob_24h": 0.4058,
+        "cvar": 100000.0
+      },
+      "0.5": {
+        "liq_prob_7d": 0.9653,
+        "liq_prob_24h": 0.5647,
+        "cvar": 125000.0
+      },
+      "0.6": {
+        "liq_prob_7d": 1.0,
+        "liq_prob_24h": 0.6591,
+        "cvar": 150000.0
+      },
+      "0.65": {
+        "liq_prob_7d": 1.0,
+        "liq_prob_24h": 0.7396,
+        "cvar": 162500.0
+      },
+      "0.7": {
+        "liq_prob_7d": 1.0,
+        "liq_prob_24h": 0.7369,
+        "cvar": 175000.0
+      },
+      "0.75": {
+        "liq_prob_7d": 1.0,
+        "liq_prob_24h": 0.7783,
+        "cvar": 187500.0
+      },
+      "0.8": {
+        "liq_prob_7d": 1.0,
+        "liq_prob_24h": 0.9133,
+        "cvar": 200000.0
+      }
+    }
+  },
+  "static_threshold": {
+    "0.4": 0.0,
+    "0.5": 0.0,
+    "0.6": 0.0,
+    "0.65": 0.0,
+    "0.7": 0.0,
+    "0.75": 1.0,
+    "0.8": 1.0
+  },
+  "focus_ltv": 0.4,
+  "focus_spread": 0.4012,
+  "focus_probs": {
+    "2025_correction": 0.4705,
+    "2022_crash": 0.6619,
+    "black_swan": 0.8717
+  }
+}
