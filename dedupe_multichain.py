@@ -9,6 +9,7 @@ Keeps every row. Downstream code can filter `borrower_global_first == True`
 for a first-liq-per-borrower-globally benchmark, or use the borrower as the
 fold unit in LOEO CV to prevent leakage across same-wallet cross-chain events.
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -49,9 +50,7 @@ def main() -> None:
 
     total = len(positions)
     first = int(positions["borrower_global_first"].sum())
-    multi_chain_borrowers = (
-        positions.groupby("borrower")["chain"].nunique().pipe(lambda s: (s > 1).sum())
-    )
+    multi_chain_borrowers = positions.groupby("borrower")["chain"].nunique().pipe(lambda s: (s > 1).sum())
     print(f"positions: {total} total, {first} global-first, {total - first} subsequent-chain")
     print(f"unique borrowers: {positions['borrower'].nunique()}")
     print(f"borrowers on >1 chain: {multi_chain_borrowers}")

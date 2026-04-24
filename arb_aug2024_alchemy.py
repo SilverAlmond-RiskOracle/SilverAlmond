@@ -53,54 +53,77 @@ ORACLE = "0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7"
 
 # Time window (UTC)
 CRASH_START_TS = 1722470400  # 2024-08-01 00:00:00 UTC
-CRASH_END_TS = 1723334400    # 2024-08-11 00:00:00 UTC
+CRASH_END_TS = 1723334400  # 2024-08-11 00:00:00 UTC
 
 # Function selectors
-SEL_GET_RESERVES_LIST = "0xd1946dbc"              # Pool.getReservesList()
-SEL_GET_USER_RESERVE = "0x28dd2d01"               # DataProvider.getUserReserveData(address,address)
-SEL_GET_ASSETS_PRICES = "0xb3596f07"              # Oracle.getAssetsPrices(address[])
+SEL_GET_RESERVES_LIST = "0xd1946dbc"  # Pool.getReservesList()
+SEL_GET_USER_RESERVE = "0x28dd2d01"  # DataProvider.getUserReserveData(address,address)
+SEL_GET_ASSETS_PRICES = "0xb3596f07"  # Oracle.getAssetsPrices(address[])
 SEL_GET_ASSET_PRICE = "0x" + keccak(text="getAssetPrice(address)")[:4].hex()  # Oracle.getAssetPrice(address)
 
 # LiquidationCall(address,address,address,uint256,uint256,address,bool)
-LIQ_TOPIC = "0x" + keccak(
-    text="LiquidationCall(address,address,address,uint256,uint256,address,bool)"
-).hex()
+LIQ_TOPIC = "0x" + keccak(text="LiquidationCall(address,address,address,uint256,uint256,address,bool)").hex()
 
 # Oracle returns price in BASE_CURRENCY (USD, 8 decimals for Aave V3)
 ORACLE_PRICE_DECIMALS = 8
 
 # Static asset metadata (LT is V3 governance parameters, approximate).
 ASSET_META_ARB: dict[str, dict[str, Any]] = {
-    "0x82af49447d8a07e3bd95bd0d56f35241523fbab1": {"symbol": "WETH",   "lt": 0.825, "vol_bucket": "major",     "vol": 0.60},
-    "0x2f2a2543b76a4166549f7aab2e75bef0aefc5b0f": {"symbol": "WBTC",   "lt": 0.780, "vol_bucket": "major",     "vol": 0.50},
-    "0x5979d7b546e38e414f7e9822514be443a4800529": {"symbol": "wstETH", "lt": 0.795, "vol_bucket": "major",     "vol": 0.60},
-    "0xec70dcb4a1efa46b8f2d97c310c9c4790ba5ffa8": {"symbol": "rETH",   "lt": 0.795, "vol_bucket": "major",     "vol": 0.60},
-    "0xaf88d065e77c8cc2239327c5edb3a432268e5831": {"symbol": "USDC",   "lt": 0.850, "vol_bucket": "stable",    "vol": 0.15},
-    "0xff970a61a04b1ca14834a43f5de4533ebddb5cc8": {"symbol": "USDC.e", "lt": 0.850, "vol_bucket": "stable",    "vol": 0.15},
-    "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9": {"symbol": "USDT",   "lt": 0.780, "vol_bucket": "stable",    "vol": 0.15},
-    "0xda10009cbd5d07dd0cecc66161fc93d7c9000da1": {"symbol": "DAI",    "lt": 0.800, "vol_bucket": "stable",    "vol": 0.15},
-    "0xf97f4df75117a78c1a5a0dbb814af92458539fb4": {"symbol": "LINK",   "lt": 0.750, "vol_bucket": "long_tail", "vol": 1.00},
-    "0xba5ddd1f9d7f570dc94a51479a000e3bce967196": {"symbol": "AAVE",   "lt": 0.660, "vol_bucket": "long_tail", "vol": 1.00},
-    "0x912ce59144191c1204e64559fe8253a0e49e6548": {"symbol": "ARB",    "lt": 0.530, "vol_bucket": "long_tail", "vol": 1.00},
-    "0x17fc002b466eec40dae837fc4be5c67993ddbd6f": {"symbol": "FRAX",   "lt": 0.700, "vol_bucket": "stable",    "vol": 0.15},
-    "0x93b346b6bc2548da6a1e7d98e9a421b42541425b": {"symbol": "LUSD",   "lt": 0.700, "vol_bucket": "stable",    "vol": 0.15},
-    "0x3f56e0c36d275367b8c502090edf38289b3dea0d": {"symbol": "MAI",    "lt": 0.700, "vol_bucket": "stable",    "vol": 0.15},
-    "0xd22a58f79e9481d1a88e00c343885a588b34b68b": {"symbol": "EURS",   "lt": 0.700, "vol_bucket": "stable",    "vol": 0.15},
-    "0x35751007a407ca6feffe80b3cb397736d2cf4dbe": {"symbol": "weETH",  "lt": 0.720, "vol_bucket": "major",     "vol": 0.60},
-    "0x7dff72693f6a4149b17e7c6314655f6a9f7c8b33": {"symbol": "GHO",    "lt": 0.000, "vol_bucket": "stable",    "vol": 0.15},  # borrow-only on Aave
-    "0x2416092f143378750bb29b79ed961ab195cceea5": {"symbol": "ezETH",  "lt": 0.720, "vol_bucket": "major",     "vol": 0.60},
-    "0x4186bfc76e2e237523cbc30fd220fe055156b41f": {"symbol": "rsETH",  "lt": 0.720, "vol_bucket": "major",     "vol": 0.60},
-    "0x6c84a8f1c29108f47a79964b5fe888d4f4d0de40": {"symbol": "tBTC",   "lt": 0.750, "vol_bucket": "major",     "vol": 0.50},
+    "0x82af49447d8a07e3bd95bd0d56f35241523fbab1": {"symbol": "WETH", "lt": 0.825, "vol_bucket": "major", "vol": 0.60},
+    "0x2f2a2543b76a4166549f7aab2e75bef0aefc5b0f": {"symbol": "WBTC", "lt": 0.780, "vol_bucket": "major", "vol": 0.50},
+    "0x5979d7b546e38e414f7e9822514be443a4800529": {"symbol": "wstETH", "lt": 0.795, "vol_bucket": "major", "vol": 0.60},
+    "0xec70dcb4a1efa46b8f2d97c310c9c4790ba5ffa8": {"symbol": "rETH", "lt": 0.795, "vol_bucket": "major", "vol": 0.60},
+    "0xaf88d065e77c8cc2239327c5edb3a432268e5831": {"symbol": "USDC", "lt": 0.850, "vol_bucket": "stable", "vol": 0.15},
+    "0xff970a61a04b1ca14834a43f5de4533ebddb5cc8": {
+        "symbol": "USDC.e",
+        "lt": 0.850,
+        "vol_bucket": "stable",
+        "vol": 0.15,
+    },
+    "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9": {"symbol": "USDT", "lt": 0.780, "vol_bucket": "stable", "vol": 0.15},
+    "0xda10009cbd5d07dd0cecc66161fc93d7c9000da1": {"symbol": "DAI", "lt": 0.800, "vol_bucket": "stable", "vol": 0.15},
+    "0xf97f4df75117a78c1a5a0dbb814af92458539fb4": {
+        "symbol": "LINK",
+        "lt": 0.750,
+        "vol_bucket": "long_tail",
+        "vol": 1.00,
+    },
+    "0xba5ddd1f9d7f570dc94a51479a000e3bce967196": {
+        "symbol": "AAVE",
+        "lt": 0.660,
+        "vol_bucket": "long_tail",
+        "vol": 1.00,
+    },
+    "0x912ce59144191c1204e64559fe8253a0e49e6548": {
+        "symbol": "ARB",
+        "lt": 0.530,
+        "vol_bucket": "long_tail",
+        "vol": 1.00,
+    },
+    "0x17fc002b466eec40dae837fc4be5c67993ddbd6f": {"symbol": "FRAX", "lt": 0.700, "vol_bucket": "stable", "vol": 0.15},
+    "0x93b346b6bc2548da6a1e7d98e9a421b42541425b": {"symbol": "LUSD", "lt": 0.700, "vol_bucket": "stable", "vol": 0.15},
+    "0x3f56e0c36d275367b8c502090edf38289b3dea0d": {"symbol": "MAI", "lt": 0.700, "vol_bucket": "stable", "vol": 0.15},
+    "0xd22a58f79e9481d1a88e00c343885a588b34b68b": {"symbol": "EURS", "lt": 0.700, "vol_bucket": "stable", "vol": 0.15},
+    "0x35751007a407ca6feffe80b3cb397736d2cf4dbe": {"symbol": "weETH", "lt": 0.720, "vol_bucket": "major", "vol": 0.60},
+    "0x7dff72693f6a4149b17e7c6314655f6a9f7c8b33": {
+        "symbol": "GHO",
+        "lt": 0.000,
+        "vol_bucket": "stable",
+        "vol": 0.15,
+    },  # borrow-only on Aave
+    "0x2416092f143378750bb29b79ed961ab195cceea5": {"symbol": "ezETH", "lt": 0.720, "vol_bucket": "major", "vol": 0.60},
+    "0x4186bfc76e2e237523cbc30fd220fe055156b41f": {"symbol": "rsETH", "lt": 0.720, "vol_bucket": "major", "vol": 0.60},
+    "0x6c84a8f1c29108f47a79964b5fe888d4f4d0de40": {"symbol": "tBTC", "lt": 0.750, "vol_bucket": "major", "vol": 0.50},
 }
 
 DEFAULT_DECIMALS = 18
 DECIMAL_OVERRIDES = {
-    "0x2f2a2543b76a4166549f7aab2e75bef0aefc5b0f": 8,   # WBTC
+    "0x2f2a2543b76a4166549f7aab2e75bef0aefc5b0f": 8,  # WBTC
     "0x6c84a8f1c29108f47a79964b5fe888d4f4d0de40": 18,  # tBTC (18 on Arb)
-    "0xaf88d065e77c8cc2239327c5edb3a432268e5831": 6,   # USDC
-    "0xff970a61a04b1ca14834a43f5de4533ebddb5cc8": 6,   # USDC.e
-    "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9": 6,   # USDT
-    "0xd22a58f79e9481d1a88e00c343885a588b34b68b": 2,   # EURS
+    "0xaf88d065e77c8cc2239327c5edb3a432268e5831": 6,  # USDC
+    "0xff970a61a04b1ca14834a43f5de4533ebddb5cc8": 6,  # USDC.e
+    "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9": 6,  # USDT
+    "0xd22a58f79e9481d1a88e00c343885a588b34b68b": 2,  # EURS
 }
 
 
@@ -154,8 +177,7 @@ def rpc_batch(
         for start in range(0, len(pending), chunk_size):
             chunk_idxs = pending[start : start + chunk_size]
             payload = [
-                {"jsonrpc": "2.0", "id": idx, "method": calls[idx][0], "params": calls[idx][1]}
-                for idx in chunk_idxs
+                {"jsonrpc": "2.0", "id": idx, "method": calls[idx][0], "params": calls[idx][1]} for idx in chunk_idxs
             ]
             for attempt in range(5):
                 try:
@@ -167,10 +189,17 @@ def rpc_batch(
                 except requests.exceptions.RequestException:
                     if attempt == 4:
                         raise
-                    time.sleep(1.5 * (2 ** attempt))
+                    time.sleep(1.5 * (2**attempt))
             out = r.json()
-            retryable_markers = ("capacity", "stale", "timeout", "too many requests",
-                                  "execution timeout", "rate limit", "layer")
+            retryable_markers = (
+                "capacity",
+                "stale",
+                "timeout",
+                "too many requests",
+                "execution timeout",
+                "rate limit",
+                "layer",
+            )
             for item in out:
                 idx = item["id"]
                 if "error" in item:
@@ -192,10 +221,8 @@ def rpc_batch(
         if next_pending:
             retry_round += 1
             if retry_round > 15:
-                raise RuntimeError(
-                    f"rpc_batch: {len(next_pending):,} calls still failing after 15 retry rounds"
-                )
-            backoff = min(2.0 * (2 ** retry_round), 30.0)
+                raise RuntimeError(f"rpc_batch: {len(next_pending):,} calls still failing after 15 retry rounds")
+            backoff = min(2.0 * (2**retry_round), 30.0)
             print(
                 f"    [retry round {retry_round}] {len(next_pending):,}/{len(calls):,} "
                 f"need retry, sleeping {backoff:.1f}s"
@@ -240,12 +267,14 @@ def fetch_liq_logs(from_block: int, to_block: int, chunk: int = 2_000_000) -> li
         print(f"  eth_getLogs {cur:,}..{end:,} (via {RPC_LOGS})")
         batch = rpc(
             "eth_getLogs",
-            [{
-                "fromBlock": hex(cur),
-                "toBlock": hex(end),
-                "address": POOL,
-                "topics": [LIQ_TOPIC],
-            }],
+            [
+                {
+                    "fromBlock": hex(cur),
+                    "toBlock": hex(end),
+                    "address": POOL,
+                    "topics": [LIQ_TOPIC],
+                }
+            ],
             endpoint=RPC_LOGS,
         )
         logs.extend(batch)
@@ -261,9 +290,7 @@ def parse_liq_log(log: dict[str, Any]) -> dict[str, Any]:
     collateral_asset = "0x" + topics[1][-40:]
     debt_asset = "0x" + topics[2][-40:]
     data = bytes.fromhex(log["data"][2:])
-    debt_to_cover, liq_coll_amount, liquidator, receive_atoken = decode(
-        ["uint256", "uint256", "address", "bool"], data
-    )
+    debt_to_cover, liq_coll_amount, liquidator, receive_atoken = decode(["uint256", "uint256", "address", "bool"], data)
     return {
         "tx_hash": log["transactionHash"],
         "liq_block": int(log["blockNumber"], 16),
@@ -294,8 +321,7 @@ def decode_user_reserve(hex_data: str) -> tuple[int, int, int]:
     """Returns (atoken_balance, stable_debt, variable_debt) as raw integers."""
     b = bytes.fromhex(hex_data[2:])
     atk, sd, vd, *_ = decode(
-        ["uint256", "uint256", "uint256", "uint256", "uint256",
-         "uint256", "uint256", "uint40", "bool"],
+        ["uint256", "uint256", "uint256", "uint256", "uint256", "uint256", "uint256", "uint40", "bool"],
         b,
     )
     return atk, sd, vd
@@ -353,7 +379,9 @@ def build_dataset() -> tuple[pd.DataFrame, pd.DataFrame]:
 
     # 3. Reserves list
     reserves = get_reserves_list(end_block)
-    print(f"[5] {len(reserves)} reserves in Pool: {', '.join(ASSET_META_ARB.get(r, {}).get('symbol', r[:8]) for r in reserves)}")
+    print(
+        f"[5] {len(reserves)} reserves in Pool: {', '.join(ASSET_META_ARB.get(r, {}).get('symbol', r[:8]) for r in reserves)}"
+    )
 
     # 4. getUserReserveData per (borrower, reserve) at liq_block - 1
     state_cache = OUT / "_cache_alchemy_state.parquet"
@@ -367,10 +395,15 @@ def build_dataset() -> tuple[pd.DataFrame, pd.DataFrame]:
         for _, row in liqs_first.iterrows():
             state_block = int(row["liq_block"]) - 1
             for asset in reserves:
-                calls.append((
-                    "eth_call",
-                    [{"to": DATA_PROVIDER, "data": encode_get_user_reserve(asset, row["borrower"])}, hex(state_block)],
-                ))
+                calls.append(
+                    (
+                        "eth_call",
+                        [
+                            {"to": DATA_PROVIDER, "data": encode_get_user_reserve(asset, row["borrower"])},
+                            hex(state_block),
+                        ],
+                    )
+                )
                 call_meta.append((row["borrower"], int(row["liq_block"]), asset))
 
         print(f"    → {len(calls):,} eth_call requests (batched 20/call, paced)...")
@@ -383,14 +416,16 @@ def build_dataset() -> tuple[pd.DataFrame, pd.DataFrame]:
             atk, sd, vd = decode_user_reserve(hex_data)
             if atk == 0 and sd == 0 and vd == 0:
                 continue
-            state_rows.append({
-                "borrower": borrower,
-                "liq_block": liq_block,
-                "asset": asset,
-                "atoken_raw": str(atk),
-                "stable_debt_raw": str(sd),
-                "variable_debt_raw": str(vd),
-            })
+            state_rows.append(
+                {
+                    "borrower": borrower,
+                    "liq_block": liq_block,
+                    "asset": asset,
+                    "atoken_raw": str(atk),
+                    "stable_debt_raw": str(sd),
+                    "variable_debt_raw": str(vd),
+                }
+            )
         state_df = pd.DataFrame(state_rows)
         print(f"    {len(state_df):,} non-zero (borrower, asset) positions")
         state_df.to_parquet(state_cache)
@@ -409,24 +444,27 @@ def build_dataset() -> tuple[pd.DataFrame, pd.DataFrame]:
     price_calls = []
     for _, row in pairs.iterrows():
         state_block = int(row["liq_block"]) - 1
-        price_calls.append((
-            "eth_call",
-            [{"to": ORACLE, "data": encode_get_asset_price(row["asset"])}, hex(state_block)],
-        ))
+        price_calls.append(
+            (
+                "eth_call",
+                [{"to": ORACLE, "data": encode_get_asset_price(row["asset"])}, hex(state_block)],
+            )
+        )
 
     t0 = time.time()
-    price_results = rpc_batch(price_calls, chunk_size=20, pace_seconds=0.4,
-                              allow_revert=True)
+    price_results = rpc_batch(price_calls, chunk_size=20, pace_seconds=0.4, allow_revert=True)
     print(f"    → done in {time.time() - t0:.1f}s")
 
     price_rows = []
     for (_, row), hex_data in zip(pairs.iterrows(), price_results, strict=True):
         price_raw = 0 if hex_data is None else int(hex_data, 16)
-        price_rows.append({
-            "liq_block": int(row["liq_block"]),
-            "asset": row["asset"],
-            "price_raw": str(price_raw),
-        })
+        price_rows.append(
+            {
+                "liq_block": int(row["liq_block"]),
+                "asset": row["asset"],
+                "price_raw": str(price_raw),
+            }
+        )
     price_df = pd.DataFrame(price_rows)
     price_df.to_parquet(OUT / "_cache_alchemy_prices.parquet")
     print(f"    [cache] prices → {OUT / '_cache_alchemy_prices.parquet'}")
@@ -439,9 +477,11 @@ def build_dataset() -> tuple[pd.DataFrame, pd.DataFrame]:
     df["vol"] = df["asset"].map(lambda a: ASSET_META_ARB.get(a, {}).get("vol", 1.00))
     df["decimals"] = df["asset"].map(lambda a: DECIMAL_OVERRIDES.get(a, DEFAULT_DECIMALS))
 
-    df["price_usd"] = df["price_raw"].astype(float) / (10 ** ORACLE_PRICE_DECIMALS)
+    df["price_usd"] = df["price_raw"].astype(float) / (10**ORACLE_PRICE_DECIMALS)
     df["atoken_tokens"] = df["atoken_raw"].astype(float) / (10.0 ** df["decimals"])
-    df["debt_tokens"] = (df["stable_debt_raw"].astype(float) + df["variable_debt_raw"].astype(float)) / (10.0 ** df["decimals"])
+    df["debt_tokens"] = (df["stable_debt_raw"].astype(float) + df["variable_debt_raw"].astype(float)) / (
+        10.0 ** df["decimals"]
+    )
 
     # Emit rows per side (c / d)
     col_df = df[df["atoken_tokens"] > 0].copy()
@@ -454,8 +494,19 @@ def build_dataset() -> tuple[pd.DataFrame, pd.DataFrame]:
     debt_df["usd_value"] = debt_df["debt_tokens"] * debt_df["price_usd"]
     debt_df["side"] = "d"
 
-    cols = ["borrower", "liq_block", "asset", "symbol", "lt", "vol_bucket", "vol",
-            "balance_tokens", "price_usd", "usd_value", "side"]
+    cols = [
+        "borrower",
+        "liq_block",
+        "asset",
+        "symbol",
+        "lt",
+        "vol_bucket",
+        "vol",
+        "balance_tokens",
+        "price_usd",
+        "usd_value",
+        "side",
+    ]
     df_raw = pd.concat([col_df[cols], debt_df[cols]], ignore_index=True)
 
     # Attach tx_hash + liq_time
@@ -521,16 +572,25 @@ def print_sanity_report(col: pd.DataFrame, pos: pd.DataFrame) -> None:
         return
 
     print("\n── 5-row sample ────────────────────────────────────────────────────")
-    cols = ["tx_hash", "n_col_assets", "clean_multi_asset_count",
-            "total_col_usd", "total_debt_usd", "reconstructed_hf",
-            "max_asset_share", "herfindahl"]
+    cols = [
+        "tx_hash",
+        "n_col_assets",
+        "clean_multi_asset_count",
+        "total_col_usd",
+        "total_debt_usd",
+        "reconstructed_hf",
+        "max_asset_share",
+        "herfindahl",
+    ]
     print(pos.sample(min(5, n), random_state=42)[cols].to_string(index=False))
 
     print("\n── HF distribution ─────────────────────────────────────────────────")
     hf = pos["reconstructed_hf"]
     print(f"  count={len(hf)}  mean={hf.mean():.3f}  std={hf.std():.3f}")
-    print(f"  p10={hf.quantile(0.10):.3f}  p25={hf.quantile(0.25):.3f}  "
-          f"p50={hf.quantile(0.50):.3f}  p75={hf.quantile(0.75):.3f}  p90={hf.quantile(0.90):.3f}")
+    print(
+        f"  p10={hf.quantile(0.10):.3f}  p25={hf.quantile(0.25):.3f}  "
+        f"p50={hf.quantile(0.50):.3f}  p75={hf.quantile(0.75):.3f}  p90={hf.quantile(0.90):.3f}"
+    )
 
     print("\n── Asset count distribution ────────────────────────────────────────")
     for k, v in pos["n_col_assets"].value_counts().sort_index().items():
@@ -546,8 +606,10 @@ def print_sanity_report(col: pd.DataFrame, pos: pd.DataFrame) -> None:
 
     print("\n── LT ratio (weighted_col / raw_col) ──────────────────────────────")
     ltr = pos["lt_ratio"]
-    print(f"  mean={ltr.mean():.3f}  p10={ltr.quantile(0.1):.3f}  "
-          f"p50={ltr.quantile(0.5):.3f}  p90={ltr.quantile(0.9):.3f}")
+    print(
+        f"  mean={ltr.mean():.3f}  p10={ltr.quantile(0.1):.3f}  "
+        f"p50={ltr.quantile(0.5):.3f}  p90={ltr.quantile(0.9):.3f}"
+    )
 
 
 def main() -> None:

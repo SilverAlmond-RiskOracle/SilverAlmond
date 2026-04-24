@@ -4,9 +4,13 @@ Output:
   data/allium_multichain_liqs_raw.parquet  — all event rows across chains
   data/allium_multichain_liqs_summary.csv  — per-chain volume/asset-diversity summary
 """
-import os, time, requests
-import pandas as pd
+
+import os
+import time
 from pathlib import Path
+
+import pandas as pd
+import requests
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -14,11 +18,12 @@ KEY = os.environ["ALLIUM_API_KEY"]
 BASE = "https://api.allium.so/api/v1/explorer"
 H = {"X-API-Key": KEY, "Content-Type": "application/json"}
 
-OUT = Path("data"); OUT.mkdir(exist_ok=True)
+OUT = Path("data")
+OUT.mkdir(exist_ok=True)
 
 CHAINS = ["arbitrum", "optimism", "polygon", "avalanche", "base"]
 START = "2024-08-01"
-END   = "2024-08-11"  # exclusive
+END = "2024-08-11"  # exclusive
 PAGE_SIZE = 1900  # stay under Allium's 2000-row per-query cap
 
 SQL_TMPL = """
@@ -51,15 +56,16 @@ ORDER BY block_number, log_index
 LIMIT {page_size}
 """
 
+
 def run_query(sql: str, title: str, row_limit: int = 250000) -> list[dict]:
-    r = requests.post(f"{BASE}/queries", headers=H,
-                      json={"title": title, "config": {"sql": sql, "limit": row_limit}})
+    r = requests.post(f"{BASE}/queries", headers=H, json={"title": title, "config": {"sql": sql, "limit": row_limit}})
     r.raise_for_status()
     qid = r.json()["query_id"]
     print(f"  query_id={qid}")
 
-    r = requests.post(f"{BASE}/queries/{qid}/run-async", headers=H,
-                      json={"parameters": {}, "run_config": {"limit": row_limit}})
+    r = requests.post(
+        f"{BASE}/queries/{qid}/run-async", headers=H, json={"parameters": {}, "run_config": {"limit": row_limit}}
+    )
     r.raise_for_status()
     run_id = r.json()["run_id"]
 
@@ -81,8 +87,7 @@ def run_query(sql: str, title: str, row_limit: int = 250000) -> list[dict]:
     offset = 0
     page = 50000
     while True:
-        r = requests.get(f"{BASE}/query-runs/{run_id}/results",
-                         headers=H, params={"limit": page, "offset": offset})
+        r = requests.get(f"{BASE}/query-runs/{run_id}/results", headers=H, params={"limit": page, "offset": offset})
         r.raise_for_status()
         batch = r.json().get("data") or []
         rows.extend(batch)
@@ -103,9 +108,9 @@ def main():
         page_num = 0
         while True:
             page_num += 1
-            sql = SQL_TMPL.format(chain=chain, start=START, end=END,
-                                  cursor_block=cursor_block, cursor_log=cursor_log,
-                                  page_size=PAGE_SIZE)
+            sql = SQL_TMPL.format(
+                chain=chain, start=START, end=END, cursor_block=cursor_block, cursor_log=cursor_log, page_size=PAGE_SIZE
+            )
             rows = run_query(sql, f"aave_v3_liqs_{chain}_p{page_num}")
             if not rows:
                 break
@@ -143,16 +148,18 @@ def main():
         n_multiasset_coll = (borrower_coll >= 2).sum()
         n_multiasset_debt = (borrower_debt >= 2).sum()
         total_usd = pd.to_numeric(c["collateral_usd"], errors="coerce").sum()
-        summary_rows.append({
-            "chain": chain,
-            "n_events": n_events,
-            "n_borrowers": n_borrowers,
-            "n_collateral_assets": n_collateral_assets,
-            "n_debt_assets": n_debt_assets,
-            "borrowers_multi_coll": int(n_multiasset_coll),
-            "borrowers_multi_debt": int(n_multiasset_debt),
-            "total_collateral_usd": float(total_usd),
-        })
+        summary_rows.append(
+            {
+                "chain": chain,
+                "n_events": n_events,
+                "n_borrowers": n_borrowers,
+                "n_collateral_assets": n_collateral_assets,
+                "n_debt_assets": n_debt_assets,
+                "borrowers_multi_coll": int(n_multiasset_coll),
+                "borrowers_multi_debt": int(n_multiasset_debt),
+                "total_collateral_usd": float(total_usd),
+            }
+        )
     s = pd.DataFrame(summary_rows)
     s.to_csv(OUT / "allium_multichain_liqs_summary.csv", index=False)
     print(f"\n{s.to_string(index=False)}")

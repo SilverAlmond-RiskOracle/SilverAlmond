@@ -13,6 +13,7 @@ Writes:
   data/phase15_polygon_<window>_benchmark.json
   data/phase15_polygon_<window>_scored.csv        (per-wallet: score, label, fold)
 """
+
 from __future__ import annotations
 
 import json
@@ -42,8 +43,10 @@ DEFAULT_SYMBOL_VOL = 0.70  # fallback when asset not in DEFAULT_VOL map
 def load_symbol_map() -> dict[str, str]:
     raw = pd.read_parquet(DATA / "allium_multichain_liqs_raw.parquet")
     poly = raw[raw["chain"] == "polygon"]
-    sym = (poly.groupby(poly["collateral_address"].str.lower())["collateral_symbol"].first().to_dict()
-           | poly.groupby(poly["debt_address"].str.lower())["debt_symbol"].first().to_dict())
+    sym = (
+        poly.groupby(poly["collateral_address"].str.lower())["collateral_symbol"].first().to_dict()
+        | poly.groupby(poly["debt_address"].str.lower())["debt_symbol"].first().to_dict()
+    )
     return {a.lower(): s for a, s in sym.items()}
 
 
@@ -59,8 +62,7 @@ def vol_adj_dtl(ltv: float, lt: float, vol: float, days: int = 7) -> float:
     return float(min(2.0 * float(norm.cdf(-d)), 1.0))
 
 
-def score_wallet(assets_df: pd.DataFrame, symbol_map: dict[str, str],
-                 days: int = 7) -> tuple[float, float]:
+def score_wallet(assets_df: pd.DataFrame, symbol_map: dict[str, str], days: int = 7) -> tuple[float, float]:
     """Return (weighted_score, max_score) multi-asset DTL.
     Per-asset ltv = portfolio_ltv (debt allocated proportionally to collateral);
     lt and vol vary per asset. Matches benchmark_multi_asset.py conventions."""
@@ -105,8 +107,9 @@ def brier(scores: np.ndarray, labels: np.ndarray) -> float:
     return float(np.mean((scores - labels) ** 2))
 
 
-def stratified_sample_negatives(neg_df: pd.DataFrame, pos_df: pd.DataFrame,
-                                ratio: int, bucket_col: str = "hf_bucket") -> pd.DataFrame:
+def stratified_sample_negatives(
+    neg_df: pd.DataFrame, pos_df: pd.DataFrame, ratio: int, bucket_col: str = "hf_bucket"
+) -> pd.DataFrame:
     """Sample negatives to match the positive HF distribution, at `ratio`× per positive.
     Prevents AUC from being driven purely by HF separation."""
     out = []
@@ -132,7 +135,7 @@ def hf_bucket(hf: float) -> str:
     edges = np.linspace(HF_MIN, HF_MAX, 5)
     for i in range(len(edges) - 1):
         if edges[i] <= hf < edges[i + 1]:
-            return f"[{edges[i]:.2f},{edges[i+1]:.2f})"
+            return f"[{edges[i]:.2f},{edges[i + 1]:.2f})"
     return f"[{edges[-2]:.2f},{edges[-1]:.2f}]"
 
 
@@ -186,29 +189,32 @@ def load_negatives(window_name: str, positive_ids: set[str]) -> tuple[pd.DataFra
     return neg_pos, neg_assets
 
 
-def score_group(positions_df: pd.DataFrame, assets_df: pd.DataFrame,
-                symbol_map: dict[str, str], label: int, days: int = 7) -> pd.DataFrame:
+def score_group(
+    positions_df: pd.DataFrame, assets_df: pd.DataFrame, symbol_map: dict[str, str], label: int, days: int = 7
+) -> pd.DataFrame:
     rows = []
     for _, pos in positions_df.iterrows():
         bl = pos["borrower_lc"]
         wallet_assets = assets_df[assets_df["borrower_lc"] == bl]
         weighted, max_s = score_wallet(wallet_assets, symbol_map, days=days)
-        rows.append({
-            "borrower_lc": bl,
-            "hf": float(pos["reconstructed_hf"]),
-            "total_col_usd": float(pos["total_col_usd"]),
-            "total_debt_usd": float(pos["total_debt_usd"]),
-            "n_col_assets": int(pos["clean_multi_asset_count"]),
-            "score_weighted_7d": weighted,
-            "score_max_7d": max_s,
-            "hf_inv": 1.0 / max(float(pos["reconstructed_hf"]), 0.1),  # naive baseline
-            "label": label,
-        })
+        rows.append(
+            {
+                "borrower_lc": bl,
+                "hf": float(pos["reconstructed_hf"]),
+                "total_col_usd": float(pos["total_col_usd"]),
+                "total_debt_usd": float(pos["total_debt_usd"]),
+                "n_col_assets": int(pos["clean_multi_asset_count"]),
+                "score_weighted_7d": weighted,
+                "score_max_7d": max_s,
+                "hf_inv": 1.0 / max(float(pos["reconstructed_hf"]), 0.1),  # naive baseline
+                "label": label,
+            }
+        )
     return pd.DataFrame(rows)
 
 
 def process_window(window_name: str) -> dict:
-    print(f"\n{'='*70}\n[benchmark/{window_name}]\n{'='*70}")
+    print(f"\n{'=' * 70}\n[benchmark/{window_name}]\n{'=' * 70}")
     symbol_map = load_symbol_map()
 
     pos_pos, pos_ass = load_positives_at_snapshot(window_name)
@@ -222,12 +228,15 @@ def process_window(window_name: str) -> dict:
     neg_pos["hf_bucket"] = neg_pos["reconstructed_hf"].apply(hf_bucket)
     pos_pos["hf_bucket"] = pos_pos["reconstructed_hf"].apply(hf_bucket)
     neg_sampled = stratified_sample_negatives(neg_pos, pos_pos, ratio=NEGATIVES_PER_POSITIVE)
-    print(f"  negatives sampled: {len(neg_sampled):,} "
-          f"(target {NEGATIVES_PER_POSITIVE}× positives = {NEGATIVES_PER_POSITIVE*len(positive_ids)})")
+    print(
+        f"  negatives sampled: {len(neg_sampled):,} "
+        f"(target {NEGATIVES_PER_POSITIVE}× positives = {NEGATIVES_PER_POSITIVE * len(positive_ids)})"
+    )
 
     pos_scored = score_group(pos_pos, pos_ass, symbol_map, label=1)
-    neg_scored = score_group(neg_sampled, neg_ass[neg_ass["borrower_lc"].isin(neg_sampled["borrower_lc"])],
-                              symbol_map, label=0)
+    neg_scored = score_group(
+        neg_sampled, neg_ass[neg_ass["borrower_lc"].isin(neg_sampled["borrower_lc"])], symbol_map, label=0
+    )
     df = pd.concat([pos_scored, neg_scored], ignore_index=True)
 
     labels = df["label"].to_numpy()

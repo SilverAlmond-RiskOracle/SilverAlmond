@@ -9,6 +9,7 @@ via on-chain state reconstruction.
 Writes:
   data/phase15_polygon_<window>_candidates.csv  (single column: borrower_lc)
 """
+
 from __future__ import annotations
 
 import os
@@ -39,8 +40,7 @@ DATA = Path(__file__).parent / "data"
 
 
 def run_allium(sql: str, title: str, poll_timeout_s: int = 600) -> list[dict]:
-    r = requests.post(f"{BASE}/queries", headers=H,
-                      json={"title": title, "config": {"sql": sql, "limit": 200000}})
+    r = requests.post(f"{BASE}/queries", headers=H, json={"title": title, "config": {"sql": sql, "limit": 200000}})
     r.raise_for_status()
     qid = r.json()["query_id"]
     r = requests.post(f"{BASE}/queries/{qid}/run-async", headers=H, json={"parameters": {}})
@@ -67,8 +67,7 @@ def run_allium(sql: str, title: str, poll_timeout_s: int = 600) -> list[dict]:
     offset = 0
     page = 10000
     while True:
-        r = requests.get(f"{BASE}/query-runs/{run_id}/results", headers=H,
-                         params={"limit": page, "offset": offset})
+        r = requests.get(f"{BASE}/query-runs/{run_id}/results", headers=H, params={"limit": page, "offset": offset})
         if r.status_code != 200:
             raise RuntimeError(f"results http {r.status_code}: {r.text[:200]}")
         rows = r.json().get("data", [])
